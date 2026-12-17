@@ -12,6 +12,6 @@ class MaintenanceRecordFactory extends Factory
 {
     public function definition(): array
     {
-        return ['equipment_id' => Equipment::factory(), 'reported_by' => User::factory(), 'description' => 'Power failure', 'reported_at' => now()];
+        return ['equipment_id' => Equipment::factory(), 'reported_by' => User::factory()->state(['role' => 'lab_admin', 'is_active' => true]), 'description' => 'Power failure', 'reported_at' => now()];
     }
 }

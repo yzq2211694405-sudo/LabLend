@@ -62,6 +62,7 @@ class LabLendRelationsTest extends TestCase
         $device = $fault->equipment;
         $this->assertTrue($device->category->equipment->contains($device));
         $this->assertTrue($device->maintenanceRecords->contains($fault));
+        $this->assertSame('lab_admin', $fault->reporter->role);
         $this->assertTrue($fault->reporter->reportedFaults->contains($fault));
         $this->assertTrue($fault->resolver->is($admin));
         $this->assertTrue($admin->resolvedFaults->contains($fault));

@@ -4,9 +4,15 @@ CCS3402 group project for lab reservations, equipment loans and maintenance. Eac
 
 ## Current scope
 
-The Laravel 13 project includes eight business models, migrations, factories, a local demo seeder and database tests. The web route still displays the Laravel welcome page. Controllers, authorization and booking conflict checks remain open.
+The Laravel 13 project includes eight business models, migrations, factories, a local demo seeder and database tests. The web route still displays the Laravel welcome page. The maintenance controller enforces active administrator access. Login screens, booking conflict checks and the remaining application screens and controllers are pending.
 
 See the [schema](database/LabLend.dbml) and [direct write checks](database-evidence/probes.txt). In the latter, ACCEPTED identifies an invalid write that still needs a safeguard.
+
+## Team resources
+
+- [Workflow and responsibilities](database/Workflow.md) describes the complete target flow, including features still to be integrated.
+- [Eight-table ERD](database/LabLend_8Tables_ERD.pdf) and [data dictionary](database/LabLend_8Tables_Dictionary.pdf)
+- [Maintenance regression results](database-evidence/maintenance-review/results.xml) cover 24 MySQL tests. The [SQLite suite](database-evidence/maintenance-review/sqlite.txt) includes two additional framework tests.
 
 ## Local setup
 
@@ -27,3 +33,18 @@ The separate MySQL evidence runner requires the original local MySQL setup. See 
 ## Contributing
 
 Work on a feature branch and open a pull request against main. Commit your own changes using your GitHub account. Share database changes through migrations.
+
+
+## Returns and repairs
+
+Students hand the device back and explain any problem in person. Only active lab administrators may use the session-authenticated POST endpoints below. Use a CSRF token and request JSON. Members receive HTTP 403 even if they submit an administrator ID.
+
+| Endpoint | Input and effect |
+|---|---|
+| /admin/items/{item}/return | Loan item ID, condition_on_return and boolean suspected_fault. Records the physical return and places suspected damage on hold. |
+| /admin/equipment/{equipment}/clear-hold | Release an inspection hold after finding no fault. An outstanding ticket prevents release. |
+| /admin/equipment/{equipment}/repairs | Supply description after inspection. The server records the signed-in admin and opens one ticket. A checked-out device must be returned first. |
+| /admin/repairs/{repair}/start | Move an open ticket to in_progress. |
+| /admin/repairs/{repair}/inspect | Supply boolean accepted and resolution_notes. Failure keeps the ticket in progress. Acceptance records the inspecting admin and time. |
+
+A device on hold has status maintenance. Loan selection, approval and pickup must only use active, non-deleted devices available for the entire period. A repaired device can still have a scheduling conflict. Returning one item leaves other items on the loan unchanged.

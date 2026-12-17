@@ -1,0 +1,8 @@
+ACCEPTED | Reversed booking times
+ACCEPTED | Overlapping approved room bookings
+ACCEPTED | Overlapping approved loans for one asset
+ACCEPTED | Approved loan with zero items
+ACCEPTED | Member recorded as approver
+ACCEPTED | Loan of equipment under maintenance
+ACCEPTED | Return without checkout
+ACCEPTED | Loan of soft-deleted equipment

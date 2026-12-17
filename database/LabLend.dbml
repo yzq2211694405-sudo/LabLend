@@ -89,13 +89,13 @@ Table equipment_loan_items {
 Table maintenance_records {
   id "bigint unsigned" [pk, increment]
   equipment_id "bigint unsigned" [not null]
-  reported_by "bigint unsigned" [not null]
-  resolved_by "bigint unsigned" [null]
+  reported_by "bigint unsigned" [not null, note: 'Reporting lab admin']
+  resolved_by "bigint unsigned" [null, note: 'Accepting lab admin after inspection']
   description text [not null]
   resolution_notes text [null]
   status varchar(20) [not null]
   reported_at datetime [not null]
-  resolved_at datetime [null]
+  resolved_at datetime [null, note: 'Time of successful admin acceptance']
   created_at timestamp [null]
   updated_at timestamp [null]
 }

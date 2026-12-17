@@ -22,6 +22,7 @@ class DemoDataTest extends TestCase
         foreach (['users' => 4, 'labs' => 4, 'lab_bookings' => 6, 'equipment_categories' => 4, 'equipment' => 12, 'equipment_loans' => 6, 'equipment_loan_items' => 11, 'maintenance_records' => 3] as $table => $count) {
             $this->assertDatabaseCount($table, $count);
         }
+        $this->assertSame(3, User::where('email', 'admin@lablend.test')->firstOrFail()->reportedFaults()->count());
         $loan = EquipmentLoan::where('purpose', 'Project demo')->firstOrFail();
         $this->assertCount(3, $loan->equipment);
         $this->assertSame(1, $loan->items()->whereNotNull('returned_at')->count());

@@ -145,7 +145,7 @@ class DatabaseSeeder extends Seeder
             $done = $status === 'resolved';
             $reported = now()->subDays($done ? 15 : 1);
             MaintenanceRecord::create([
-                'equipment_id' => $devices[$number]->id, 'reported_by' => $users['mei']->id,
+                'equipment_id' => $devices[$number]->id, 'reported_by' => $users['admin']->id,
                 'description' => $issue, 'status' => $status, 'reported_at' => $reported, 'created_at' => $reported,
                 'resolved_by' => $done ? $users['admin']->id : null, 'resolved_at' => $done ? $reported->copy()->addDays(2) : null,
                 'resolution_notes' => $done ? 'Replaced cable and tested video output.' : null,

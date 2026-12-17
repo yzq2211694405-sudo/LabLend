@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="CLI Arguments" tests="24" assertions="213" errors="0" failures="0" skipped="0" time="0.581631">
+    <testsuite name="Tests\Feature\DatabaseIntegrityTest" file="tests/Feature/DatabaseIntegrityTest.php" tests="16" assertions="122" errors="0" failures="0" skipped="0" time="0.399331">
+      <testcase name="test_all_eleven_foreign_keys_and_delete_rules" file="tests/Feature/DatabaseIntegrityTest.php" line="39" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="57" time="0.256593"/>
+      <testcase name="test_unique_email_and_matric_number" file="tests/Feature/DatabaseIntegrityTest.php" line="64" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="4" time="0.013623"/>
+      <testcase name="test_password_hash_and_hidden_credentials" file="tests/Feature/DatabaseIntegrityTest.php" line="72" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="3" time="0.008227"/>
+      <testcase name="test_mass_assignment_excludes_role_and_approval" file="tests/Feature/DatabaseIntegrityTest.php" line="80" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="6" time="0.003896"/>
+      <testcase name="test_lab_crud_and_unicode_round_trip" file="tests/Feature/DatabaseIntegrityTest.php" line="92" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="4" time="0.005634"/>
+      <testcase name="test_lab_name_unique_within_building_only" file="tests/Feature/DatabaseIntegrityTest.php" line="103" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="3" time="0.005354"/>
+      <testcase name="test_unknown_lab_and_null_lab_rejected" file="tests/Feature/DatabaseIntegrityTest.php" line="112" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="4" time="0.006235"/>
+      <testcase name="test_booking_defaults_and_restricted_deletion" file="tests/Feature/DatabaseIntegrityTest.php" line="118" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="7" time="0.009220"/>
+      <testcase name="test_category_and_asset_uniqueness" file="tests/Feature/DatabaseIntegrityTest.php" line="130" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="6" time="0.007264"/>
+      <testcase name="test_equipment_edit_soft_delete_and_restore" file="tests/Feature/DatabaseIntegrityTest.php" line="138" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="3" time="0.006304"/>
+      <testcase name="test_unregistered_equipment_rejected" file="tests/Feature/DatabaseIntegrityTest.php" line="149" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="3" time="0.007235"/>
+      <testcase name="test_duplicate_item_rejected_in_same_loan" file="tests/Feature/DatabaseIntegrityTest.php" line="156" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="3" time="0.007607"/>
+      <testcase name="test_cascade_removes_only_target_loan_items" file="tests/Feature/DatabaseIntegrityTest.php" line="163" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="5" time="0.010247"/>
+      <testcase name="test_failed_batch_rolls_back_when_wrapped_in_transaction" file="tests/Feature/DatabaseIntegrityTest.php" line="177" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="5" time="0.007596"/>
+      <testcase name="test_fault_resolution_and_repair_duration" file="tests/Feature/DatabaseIntegrityTest.php" line="190" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="5" time="0.008532"/>
+      <testcase name="test_eager_loading_matches_lazy_loading_with_fewer_queries" file="tests/Feature/DatabaseIntegrityTest.php" line="204" class="Tests\Feature\DatabaseIntegrityTest" classname="Tests.Feature.DatabaseIntegrityTest" assertions="4" time="0.035765"/>
+    </testsuite>
+    <testsuite name="Tests\Feature\DemoDataTest" file="tests/Feature/DemoDataTest.php" tests="1" assertions="14" errors="0" failures="0" skipped="0" time="0.034163">
+      <testcase name="test_demo_is_repeatable_and_includes_partial_and_overdue_returns" file="tests/Feature/DemoDataTest.php" line="15" class="Tests\Feature\DemoDataTest" classname="Tests.Feature.DemoDataTest" assertions="14" time="0.034163"/>
+    </testsuite>
+    <testsuite name="Tests\Feature\LabLendRelationsTest" file="tests/Feature/LabLendRelationsTest.php" tests="3" assertions="26" errors="0" failures="0" skipped="0" time="0.034261">
+      <testcase name="test_room_booking_separates_requester_from_approver" file="tests/Feature/LabLendRelationsTest.php" line="18" class="Tests\Feature\LabLendRelationsTest" classname="Tests.Feature.LabLendRelationsTest" assertions="5" time="0.009005"/>
+      <testcase name="test_batch_loan_tracks_each_return_separately" file="tests/Feature/LabLendRelationsTest.php" line="30" class="Tests\Feature\LabLendRelationsTest" classname="Tests.Feature.LabLendRelationsTest" assertions="14" time="0.015779"/>
+      <testcase name="test_fault_history_survives_retirement" file="tests/Feature/LabLendRelationsTest.php" line="58" class="Tests\Feature\LabLendRelationsTest" classname="Tests.Feature.LabLendRelationsTest" assertions="7" time="0.009476"/>
+    </testsuite>
+    <testsuite name="Tests\Feature\MaintenanceWorkflowTest" file="tests/Feature/MaintenanceWorkflowTest.php" tests="4" assertions="51" errors="0" failures="0" skipped="0" time="0.113876">
+      <testcase name="test_only_active_admins_can_manage_returns_and_repairs" file="tests/Feature/MaintenanceWorkflowTest.php" line="21" class="Tests\Feature\MaintenanceWorkflowTest" classname="Tests.Feature.MaintenanceWorkflowTest" assertions="14" time="0.040060"/>
+      <testcase name="test_return_then_admin_report_and_manual_acceptance" file="tests/Feature/MaintenanceWorkflowTest.php" line="38" class="Tests\Feature\MaintenanceWorkflowTest" classname="Tests.Feature.MaintenanceWorkflowTest" assertions="25" time="0.038037"/>
+      <testcase name="test_normal_return_and_release_after_false_alarm" file="tests/Feature/MaintenanceWorkflowTest.php" line="73" class="Tests\Feature\MaintenanceWorkflowTest" classname="Tests.Feature.MaintenanceWorkflowTest" assertions="6" time="0.016378"/>
+      <testcase name="test_acceptance_never_reactivates_retired_deleted_or_otherwise_faulty_assets" file="tests/Feature/MaintenanceWorkflowTest.php" line="87" class="Tests\Feature\MaintenanceWorkflowTest" classname="Tests.Feature.MaintenanceWorkflowTest" assertions="6" time="0.019402"/>
+    </testsuite>
+  </testsuite>
+</testsuites>

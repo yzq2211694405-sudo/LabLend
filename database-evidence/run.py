@@ -33,10 +33,10 @@ try:
  run('php','artisan','migrate:status')
  probes=run('php','database-evidence/probes.php')
  (out/'probes.txt').write_text(probes)
- run('vendor/bin/phpunit','--colors=never','--testdox','--log-junit','database-evidence/results.xml','tests/Feature/DatabaseIntegrityTest.php','tests/Feature/DemoDataTest.php','tests/Feature/LabLendRelationsTest.php')
+ run('vendor/bin/phpunit','--colors=never','--testdox','--log-junit','database-evidence/results.xml','tests/Feature/DatabaseIntegrityTest.php','tests/Feature/DemoDataTest.php','tests/Feature/LabLendRelationsTest.php','tests/Feature/MaintenanceWorkflowTest.php')
  xml=out/'results.xml'
  xml.write_text(xml.read_text().replace(str(P.cwd())+'/',''))
- assert len(ET.parse(xml).findall('.//testcase'))>=20
+ assert len(ET.parse(xml).findall('.//testcase'))>=24
 finally:
  sql(f"DROP DATABASE {name}; DROP USER '{name}'@'127.0.0.1';")
  after=snapshot()
