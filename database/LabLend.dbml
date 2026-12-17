@@ -1,0 +1,113 @@
+Table users {
+  id "bigint unsigned" [pk, increment]
+  name varchar(100) [not null]
+  email varchar(255) [not null, unique]
+  matric_staff_no varchar(20) [not null, unique]
+  password varchar(255) [not null]
+  role varchar(20) [not null]
+  is_active boolean [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table labs {
+  id "bigint unsigned" [pk, increment]
+  name varchar(100) [not null]
+  building varchar(100) [not null]
+  capacity "int unsigned" [not null]
+  opening_time time [not null]
+  closing_time time [not null]
+  is_active boolean [not null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  indexes {
+    (building, name) [unique]
+  }
+}
+
+Table lab_bookings {
+  id "bigint unsigned" [pk, increment]
+  user_id "bigint unsigned" [not null]
+  lab_id "bigint unsigned" [not null]
+  start_at datetime [not null]
+  end_at datetime [not null]
+  purpose text [not null]
+  status varchar(20) [not null]
+  approved_by "bigint unsigned" [null]
+  decided_at datetime [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table equipment_loans {
+  id "bigint unsigned" [pk, increment]
+  user_id "bigint unsigned" [not null]
+  start_at datetime [not null]
+  end_at datetime [not null]
+  purpose text [not null]
+  status varchar(20) [not null]
+  approved_by "bigint unsigned" [null]
+  decided_at datetime [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table equipment_categories {
+  id "bigint unsigned" [pk, increment]
+  name varchar(100) [not null, unique]
+  description text [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table equipment {
+  id "bigint unsigned" [pk, increment]
+  category_id "bigint unsigned" [not null]
+  asset_tag varchar(50) [not null, unique]
+  name varchar(100) [not null]
+  status varchar(20) [not null]
+  purchased_on date [null]
+  deleted_at timestamp [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table equipment_loan_items {
+  id "bigint unsigned" [pk, increment]
+  loan_id "bigint unsigned" [not null]
+  equipment_id "bigint unsigned" [not null]
+  checked_out_at datetime [null]
+  returned_at datetime [null]
+  condition_on_return varchar(255) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+  indexes {
+    (loan_id, equipment_id) [unique]
+  }
+}
+
+Table maintenance_records {
+  id "bigint unsigned" [pk, increment]
+  equipment_id "bigint unsigned" [not null]
+  reported_by "bigint unsigned" [not null]
+  resolved_by "bigint unsigned" [null]
+  description text [not null]
+  resolution_notes text [null]
+  status varchar(20) [not null]
+  reported_at datetime [not null]
+  resolved_at datetime [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Ref: lab_bookings.user_id > users.id [delete: restrict]
+Ref: lab_bookings.lab_id > labs.id [delete: restrict]
+Ref: lab_bookings.approved_by > users.id [delete: restrict]
+Ref: equipment_loans.user_id > users.id [delete: restrict]
+Ref: equipment_loans.approved_by > users.id [delete: restrict]
+Ref: equipment.category_id > equipment_categories.id [delete: restrict]
+Ref: equipment_loan_items.loan_id > equipment_loans.id [delete: cascade]
+Ref: equipment_loan_items.equipment_id > equipment.id [delete: restrict]
+Ref: maintenance_records.equipment_id > equipment.id [delete: restrict]
+Ref: maintenance_records.reported_by > users.id [delete: restrict]
+Ref: maintenance_records.resolved_by > users.id [delete: restrict]
