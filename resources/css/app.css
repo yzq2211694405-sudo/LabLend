@@ -28,3 +28,7 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
 }
+
+section.bg-white:has(> [data-tab-panel]):not(:has(> [data-tab-panel]:not(.hidden))) {
+    display: none;
+}

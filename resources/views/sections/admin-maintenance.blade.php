@@ -1,146 +1,193 @@
-<section data-tab-panel="maintenance" class="hidden space-y-6">
-    <div>
-        <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Returns &amp; Maintenance</h1>
-        <p class="mt-1 text-sm text-slate-500">
-            Active lab admin controls (<code class="text-slate-700">can:manage-maintenance</code>). Reporting and
-            accepting admin IDs are derived server-side from your session.
-        </p>
+<section data-tab-panel="maintenance" class="hidden space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Equipment Approvals &amp; Maintenance</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                Manage equipment loan requests and inspect device conditions using the tabs below.
+            </p>
+        </div>
+        <button type="button" id="btn-maintenance-refresh"
+            class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer shrink-0">
+            Refresh
+        </button>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {{-- 1. Return Loan Item --}}
-        <form id="form-item-return" class="bg-white border border-slate-200/80 rounded-xl p-5 space-y-3 shadow-xs">
-            @csrf
-            <h2 class="text-sm font-semibold text-slate-900">1. Record Item Return</h2>
-            <div>
-                <label for="ret-item-id" class="block text-xs font-medium text-slate-600 mb-1">Loan Item ID *</label>
-                <input type="number" id="ret-item-id" name="item_id" min="1" required placeholder="e.g. 2"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
-            </div>
-            <div>
-                <label for="ret-condition" class="block text-xs font-medium text-slate-600 mb-1">Condition on Return
-                    *</label>
-                <input type="text" id="ret-condition" name="condition_on_return" maxlength="255" required
-                    placeholder="e.g. Good / Lens cracked"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
-                <p data-error-for="condition_on_return" class="hidden mt-1 text-xs text-rose-600"></p>
-            </div>
-            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer pt-1">
-                <input type="checkbox" id="ret-suspected-fault" name="suspected_fault"
-                    class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                <span>Suspected fault (places item on maintenance hold)</span>
-            </label>
-            <button type="submit"
-                class="w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer">
-                Record Return
-            </button>
-        </form>
-
-        {{-- 2. Open Repair Ticket --}}
-        <form id="form-repair-store" class="bg-white border border-slate-200/80 rounded-xl p-5 space-y-3 shadow-xs">
-            @csrf
-            <h2 class="text-sm font-semibold text-slate-900">2. Open Repair Ticket</h2>
-            <div>
-                <label for="rep-equipment-id" class="block text-xs font-medium text-slate-600 mb-1">Equipment ID
-                    *</label>
-                <input type="number" id="rep-equipment-id" name="equipment_id" min="1" required
-                    placeholder="e.g. 7"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
-            </div>
-            <div>
-                <label for="rep-description" class="block text-xs font-medium text-slate-600 mb-1">Fault Description
-                    *</label>
-                <textarea id="rep-description" name="description" rows="3" maxlength="2000" required
-                    placeholder="Describe confirmed fault"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none resize-y"></textarea>
-                <p data-error-for="description" class="hidden mt-1 text-xs text-rose-600"></p>
-            </div>
-            <button type="submit"
-                class="w-full rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50 transition-colors cursor-pointer">
-                Open Ticket
-            </button>
-        </form>
-
-        {{-- 3. Clear Hold (False Alarm) --}}
-        <form id="form-clear-hold" class="bg-white border border-slate-200/80 rounded-xl p-5 space-y-3 shadow-xs">
-            @csrf
-            <h2 class="text-sm font-semibold text-slate-900">3. Clear Inspection Hold</h2>
-            <p class="text-xs text-slate-500">Release a false-alarm hold only when no open or in-progress repair ticket
-                exists.</p>
-            <div>
-                <label for="hold-equipment-id" class="block text-xs font-medium text-slate-600 mb-1">Equipment ID
-                    *</label>
-                <input type="number" id="hold-equipment-id" name="equipment_id" min="1" required
-                    placeholder="e.g. 7"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
-            </div>
-            <button type="submit"
-                class="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors cursor-pointer">
-                Release Hold
-            </button>
-        </form>
-
-        {{-- 4. Start Repair --}}
-        <form id="form-repair-start" class="bg-white border border-slate-200/80 rounded-xl p-5 space-y-3 shadow-xs">
-            @csrf
-            <h2 class="text-sm font-semibold text-slate-900">4. Start Repair Work</h2>
-            <p class="text-xs text-slate-500">Moves an <code class="text-slate-700">open</code> repair ticket to <code
-                    class="text-slate-700">in_progress</code>.</p>
-            <div>
-                <label for="start-repair-id" class="block text-xs font-medium text-slate-600 mb-1">Repair Record ID
-                    *</label>
-                <input type="number" id="start-repair-id" name="repair_id" min="1" required placeholder="e.g. 1"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
-            </div>
-            <button type="submit"
-                class="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 transition-colors cursor-pointer">
-                Start Repair
-            </button>
-        </form>
-
-        {{-- 5. Inspect Repair --}}
-        <form id="form-repair-inspect"
-            class="bg-white border border-slate-200/80 rounded-xl p-5 space-y-3 md:col-span-2 shadow-xs">
-            @csrf
-            <h2 class="text-sm font-semibold text-slate-900">5. Inspect Repaired Device &amp; Sign Off</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label for="insp-repair-id" class="block text-xs font-medium text-slate-600 mb-1">Repair Record ID
-                        *</label>
-                    <input type="number" id="insp-repair-id" name="repair_id" min="1" required
-                        placeholder="e.g. 2"
-                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
-                </div>
-                <div>
-                    <label for="insp-accepted" class="block text-xs font-medium text-slate-600 mb-1">Inspection Result
-                        *</label>
-                    <select id="insp-accepted" name="accepted" required
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
-                        <option value="1">Pass (Accept &amp; Resolve Ticket)</option>
-                        <option value="0">Fail (Keep in_progress &amp; Maintenance)</option>
-                    </select>
-                    <p data-error-for="accepted" class="hidden mt-1 text-xs text-rose-600"></p>
-                </div>
-            </div>
-            <div>
-                <label for="insp-notes" class="block text-xs font-medium text-slate-600 mb-1">Resolution / Inspection
-                    Notes *</label>
-                <textarea id="insp-notes" name="resolution_notes" rows="2" maxlength="2000" required
-                    placeholder="Record physical test findings"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none resize-y"></textarea>
-                <p data-error-for="resolution_notes" class="hidden mt-1 text-xs text-rose-600"></p>
-            </div>
-            <button type="submit"
-                class="rounded-lg bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer">
-                Submit Inspection
-            </button>
-        </form>
+    {{-- KPI Cards (klik untuk loncat ke tab) --}}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <button type="button" data-maint-jump-subtab="approval"
+            class="text-left bg-white border border-slate-200/80 hover:border-amber-300 rounded-xl p-4 shadow-xs transition-colors cursor-pointer">
+            <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Pending Loans</p>
+            <p id="maint-kpi-pending-loans" class="mt-1.5 text-2xl font-semibold text-amber-600 tabular-nums">&mdash;
+            </p>
+        </button>
+        <button type="button" data-maint-jump-subtab="maintenance"
+            class="text-left bg-white border border-slate-200/80 hover:border-indigo-300 rounded-xl p-4 shadow-xs transition-colors cursor-pointer">
+            <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Awaiting Return / Check</p>
+            <p id="maint-kpi-active-items" class="mt-1.5 text-2xl font-semibold text-indigo-600 tabular-nums">&mdash;
+            </p>
+        </button>
+        <button type="button" data-maint-jump-subtab="maintenance"
+            class="text-left bg-white border border-slate-200/80 hover:border-rose-300 rounded-xl p-4 shadow-xs transition-colors cursor-pointer">
+            <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Hidden / Damaged</p>
+            <p id="maint-kpi-damaged" class="mt-1.5 text-2xl font-semibold text-rose-600 tabular-nums">&mdash;</p>
+        </button>
+        <button type="button" data-maint-jump-subtab="maintenance"
+            class="text-left bg-white border border-slate-200/80 hover:border-emerald-300 rounded-xl p-4 shadow-xs transition-colors cursor-pointer">
+            <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500">Active (Visible)</p>
+            <p id="maint-kpi-active-eq" class="mt-1.5 text-2xl font-semibold text-emerald-600 tabular-nums">&mdash;</p>
+        </button>
     </div>
 
-    <div class="bg-white border border-slate-200/80 rounded-xl p-5 space-y-2 shadow-xs">
-        <h3 class="text-sm font-semibold text-slate-900">Recent Maintenance Log (This Session)</h3>
-        <div id="admin-maintenance-log" class="space-y-2 text-xs text-slate-500">
-            <p class="text-slate-400">No maintenance actions executed yet.</p>
+    <div id="maintenance-error"
+        class="hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"></div>
+
+    {{-- Sub-tab Bar --}}
+    <div role="tablist" aria-label="Maintenance sections"
+        class="inline-flex w-full sm:w-auto flex-wrap gap-1.5 rounded-xl bg-white border border-slate-200/80 p-1.5 shadow-xs">
+        <button type="button" role="tab" aria-selected="true" data-maint-subtab="approval"
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors cursor-pointer">
+            <span>Equipment Approval</span>
+            <span id="maint-subtab-approval-badge" data-maint-subtab-badge
+                class="hidden min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-white/20 text-white text-[11px] font-bold tabular-nums">
+                0
+            </span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-maint-subtab="maintenance"
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer">
+            <span>Equipment Maintenance</span>
+            <span id="maint-subtab-maintenance-badge" data-maint-subtab-badge
+                class="hidden min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold tabular-nums">
+                0
+            </span>
+        </button>
+    </div>
+
+    {{-- SUB-TAB 1: Equipment Approval --}}
+    <div data-maint-subpanel="approval" role="tabpanel" class="space-y-5">
+        <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base font-semibold text-slate-900">Pending Equipment Loan Approvals</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">All requested devices in a loan are approved or rejected
+                        together.</p>
+                </div>
+            </div>
+            <div id="maint-pending-loans-list" class="divide-y divide-slate-100">
+                <p class="px-5 py-8 text-center text-sm text-slate-400">Loading pending equipment loans...</p>
+            </div>
+            <div id="maint-pending-loans-empty" class="hidden px-5 py-8 text-center text-sm text-slate-500">
+                No pending equipment loans right now.
+            </div>
         </div>
     </div>
+
+    {{-- SUB-TAB 2: Equipment Maintenance --}}
+    <div data-maint-subpanel="maintenance" role="tabpanel" class="hidden space-y-5">
+        {{-- 1. Return & Condition Check --}}
+        <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs">
+            <div class="px-5 py-4 border-b border-slate-100">
+                <h2 class="text-base font-semibold text-slate-900">1. Approved Loans &mdash; Return &amp; Condition
+                    Check</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Mark picked-up items as <strong>Checked Out</strong>. On return, choose <strong>Good</strong> (stays
+                    visible to students)
+                    or <strong>Not Good</strong> (immediately hidden from students).
+                </p>
+            </div>
+            <div id="maint-active-items-list" class="divide-y divide-slate-100">
+                <p class="px-5 py-8 text-center text-sm text-slate-400">Loading active loan items...</p>
+            </div>
+            <div id="maint-active-items-empty" class="hidden px-5 py-8 text-center text-sm text-slate-500">
+                No approved equipment items awaiting pickup or return.
+            </div>
+        </div>
+
+        {{-- 2. Hidden / Under Maintenance --}}
+        <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs">
+            <div class="px-5 py-4 border-b border-slate-100">
+                <h2 class="text-base font-semibold text-slate-900">2. Damaged / Under Maintenance (Hidden from Students)
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Devices here cannot be borrowed by students until marked <strong>Good</strong> again.
+                </p>
+            </div>
+            <div id="maint-damaged-list" class="divide-y divide-slate-100">
+                <p class="px-5 py-8 text-center text-sm text-slate-400">Loading maintenance devices...</p>
+            </div>
+            <div id="maint-damaged-empty" class="hidden px-5 py-8 text-center text-sm text-slate-500">
+                All equipment is currently in good condition and visible to students.
+            </div>
+        </div>
+
+        {{-- 3. Active Inventory Quick Report --}}
+        <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs">
+            <div
+                class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-semibold text-slate-900">3. Active Equipment (Report Condition Anytime)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Quickly flag a damaged device sitting in the lab to hide it
+                        from students.</p>
+                </div>
+                <input type="search" id="maint-active-eq-search" placeholder="Search name or asset tag..."
+                    class="w-full sm:w-64 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
+            </div>
+            <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead
+                        class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 sticky top-0">
+                        <tr>
+                            <th class="px-5 py-3">Asset Tag</th>
+                            <th class="px-5 py-3">Name</th>
+                            <th class="px-5 py-3">Category</th>
+                            <th class="px-5 py-3">Status</th>
+                            <th class="px-5 py-3 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="maint-active-eq-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                </table>
+            </div>
+            <div id="maint-active-eq-empty" class="hidden px-5 py-8 text-center text-sm text-slate-500">
+                No matching active devices found.
+            </div>
+        </div>
+
+        {{-- Recent Returns History --}}
+        <div class="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-xs">
+            <div class="px-5 py-4 border-b border-slate-100">
+                <h2 class="text-base font-semibold text-slate-900">Recent Return History</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3">Device</th>
+                            <th class="px-5 py-3">Borrower</th>
+                            <th class="px-5 py-3">Returned At</th>
+                            <th class="px-5 py-3">Condition</th>
+                            <th class="px-5 py-3">Current Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="maint-returned-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                </table>
+            </div>
+            <div id="maint-returned-empty" class="hidden px-5 py-6 text-center text-sm text-slate-500">
+                No returned items recorded yet.
+            </div>
+        </div>
+    </div>
+
+    {{-- Session Log (bisa dibuka/tutup biar ringkas) --}}
+    <details class="bg-white border border-slate-200/80 rounded-xl shadow-xs group">
+        <summary
+            class="px-5 py-3.5 text-sm font-semibold text-slate-900 cursor-pointer select-none flex items-center justify-between list-none">
+            <span>Recent Maintenance &amp; Approval Log (This Session)</span>
+            <span class="text-xs font-normal text-slate-400 group-open:hidden">Show</span>
+            <span class="text-xs font-normal text-slate-400 hidden group-open:inline">Hide</span>
+        </summary>
+        <div id="admin-maintenance-log"
+            class="px-5 pb-4 pt-2 border-t border-slate-100 space-y-2 text-xs text-slate-500">
+            <p class="text-slate-400">No maintenance actions executed yet.</p>
+        </div>
+    </details>
 </section>

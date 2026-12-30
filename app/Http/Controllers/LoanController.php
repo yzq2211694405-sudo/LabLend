@@ -17,10 +17,10 @@ class LoanController extends Controller
             ], 401);
         }
 
-        $loans = EquipmentLoan::where(
-            'user_id',
-            $request->user()->id
-        )->with('items')->get();
+        $loans = EquipmentLoan::where('user_id', $request->user()->id)
+            ->with('items.equipment:id,category_id,name,asset_tag,status')
+            ->orderByDesc('created_at')
+            ->get();
 
         return response()->json([
             'loans' => $loans
