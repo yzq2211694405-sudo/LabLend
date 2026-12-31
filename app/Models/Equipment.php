@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -35,6 +36,15 @@ class Equipment extends Model
     public function maintenanceRecords(): HasMany
     {
         return $this->hasMany(MaintenanceRecord::class);
+    }
+
+    public function scopeWithoutOverdueCheckout(Builder $query): Builder
+    {
+        return $query->whereDoesntHave('loanItems', function (Builder $items): void {
+            $items->whereNotNull('checked_out_at')
+                ->whereNull('returned_at')
+                ->whereHas('loan', fn (Builder $loan) => $loan->where('end_at', '<=', now()));
+        });
     }
 
     public function loans(): BelongsToMany

@@ -355,7 +355,7 @@ async function loadAvailability(
     const errorBox = document.getElementById("loan-avail-error");
     if (errorBox) errorBox.classList.add("hidden");
 
-    const params = new URLSearchParams({ start_at: startAt, end_at: endAt });
+    const params = new URLSearchParams({ start_at: formatDateTimeForApi(startAt), end_at: formatDateTimeForApi(endAt) });
     try {
         const res = await apiFetch(
             `${config().routes.availability}?${params.toString()}`

@@ -24,6 +24,7 @@ class AvailabilityController extends Controller
 
         $activeEquipment = Equipment::with('category:id,name')
             ->where('status', 'active')
+            ->withoutOverdueCheckout()
             ->withExists([
                 'loans as is_booked_in_window' => function ($query) use ($data) {
                     $query->where('equipment_loans.status', 'approved')
@@ -43,7 +44,7 @@ class AvailabilityController extends Controller
             ->groupBy(function (Equipment $item) {
                 $base = $this->baseName($item->name);
 
-                return ($item->category_id ?? 0) . '::' . mb_strtolower($base);
+                return ($item->category_id ?? 0).'::'.mb_strtolower($base);
             })
             ->map(function ($units, $groupKey) {
                 $first = $units->first();

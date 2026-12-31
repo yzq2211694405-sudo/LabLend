@@ -13,7 +13,7 @@
             @csrf
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="text-base font-semibold text-slate-900">New Lab Booking Request</h2>
-                <span class="text-xs text-slate-500">Hours: <strong class="text-slate-700">08:00–19:00</strong> (1
+                <span class="text-xs text-slate-500">Hours: <strong id="lab-hours" class="text-slate-700">Select a room</strong> · MYT (1
                     hr/slot, max <strong class="text-slate-700">4 hrs</strong>) · Window: <strong
                         class="text-slate-700">30 days</strong></span>
             </div>
@@ -24,15 +24,16 @@
                 <select id="booking-lab-id" name="lab_id" required
                     class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
                     <option value="" disabled selected>Select a lab room...</option>
-                    <option value="1">Programming Lab</option>
-                    <option value="2">Networks Lab</option>
-                    <option value="3">AI Lab</option>
-                    <option value="4">Media Lab</option>
+                    @forelse ($labs as $lab)
+                        <option value="{{ $lab->id }}" data-open="{{ $lab->opening_time }}" data-close="{{ $lab->closing_time }}">{{ $lab->name }}</option>
+                    @empty
+                        <option disabled>No active labs available</option>
+                    @endforelse
                 </select>
                 <p data-error-for="lab_id" class="hidden mt-1 text-xs text-rose-600"></p>
             </div>
 
-            {{-- Weekly Calendar Selector (08:00 - 19:00, 1 box = 1 hour, max 4 hours, 30-day window) --}}
+            {{-- Weekly Calendar Selector (1 box = 1 hour, max 4 hours, 30-day window) --}}
             <div class="space-y-3">
                 <div class="flex flex-col items-start justify-between gap-2">
                     <span class="block text-sm font-medium text-slate-700">Select Date &amp; Slot (Up to 4
@@ -163,8 +164,6 @@
 
 <script>
     (() => {
-        const START_HOUR = 8;
-        const END_HOUR = 19;
         const MAX_HOURS = 4;
         const MAX_DAYS_AHEAD = 30;
         const DAYS_PER_PAGE = 7;
@@ -188,6 +187,13 @@
         let rawBookedSlots = [];
         let legacyBookedKeys = new Set();
 
+        function campusNow() {
+            const parts = new Intl.DateTimeFormat('sv-SE', {
+                timeZone: 'Asia/Kuala_Lumpur', dateStyle: 'short', timeStyle: 'medium'
+            }).format(new Date());
+            return new Date(parts.replace(' ', 'T'));
+        }
+
         function startOfDay(date) {
             return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
         }
@@ -207,7 +213,7 @@
         }
 
         function formatDateLocalInput(dateStr, hour) {
-            return `${dateStr}T${pad2(hour)}:00`;
+            return `${dateStr}T${pad2(hour)}:00:00+08:00`;
         }
 
         function formatShortDate(date) {
@@ -266,7 +272,7 @@
                 `${formatDayName(dayObj)}, ${formatShortDate(dayObj)} · ${pad2(selection.startHour)}:00–${pad2(selection.endHour)}:00 (${hours} ${hours === 1 ? 'hr' : 'hrs'})`;
         }
 
-        function isPastSlot(dayDate, hour, now = new Date()) {
+        function isPastSlot(dayDate, hour, now = campusNow()) {
             const todayStart = startOfDay(now);
             const targetDayStart = startOfDay(dayDate);
 
@@ -284,12 +290,8 @@
             const selectedLabId = Number(labSelect?.value || 0);
             if (!selectedLabId || !rawBookedSlots.length) return null;
 
-            const slotStartMs = new Date(
-                dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), hour, 0, 0, 0
-            ).getTime();
-            const slotEndMs = new Date(
-                dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), hour + 1, 0, 0, 0
-            ).getTime();
+            const slotStartMs = Date.parse(formatDateLocalInput(formatDateISO(dayDate), hour));
+            const slotEndMs = slotStartMs + 3600000;
 
             let blocked = null;
             for (const slot of rawBookedSlots) {
@@ -308,11 +310,11 @@
             return blocked;
         }
 
-        function isSlotUnavailable(dayDate, hour, now = new Date()) {
+        function isSlotUnavailable(dayDate, hour, now = campusNow()) {
             return isPastSlot(dayDate, hour, now) || getSlotBlockStatus(dayDate, hour) !== null;
         }
 
-        function isRangeAvailable(dateStr, rangeStartHour, rangeEndHour, now = new Date()) {
+        function isRangeAvailable(dateStr, rangeStartHour, rangeEndHour, now = campusNow()) {
             const [y, m, d] = dateStr.split('-').map(Number);
             const dayObj = new Date(y, m - 1, d);
             for (let h = rangeStartHour; h < rangeEndHour; h++) {
@@ -329,7 +331,7 @@
         }
 
         function handleSlotClick(dayDate, hour) {
-            const now = new Date();
+            const now = campusNow();
             if (isSlotUnavailable(dayDate, hour, now)) return;
 
             const dateStr = formatDateISO(dayDate);
@@ -424,7 +426,7 @@
         };
 
         function renderCalendar() {
-            const now = new Date();
+            const now = campusNow();
             const today = startOfDay(now);
             const maxDate = addDays(today, MAX_DAYS_AHEAD);
 
@@ -457,7 +459,18 @@
             });
 
             bodyEl.innerHTML = '';
-            for (let hour = START_HOUR; hour < END_HOUR; hour++) {
+            const room = labSelect.selectedOptions[0]?.dataset;
+            const hours = document.getElementById('lab-hours');
+            if (!room?.open || !room.close) {
+                hours.textContent = labSelect.options.length > 1 && labSelect.options[1].value && !labSelect.options[1].disabled
+                    ? 'Select a room' : 'No active labs';
+                return;
+            }
+            hours.textContent = room.open.slice(0, 5) + '–' + room.close.slice(0, 5);
+            const firstHour = Number(room.open.slice(0, 2)) + (room.open.slice(3) > '00:00' ? 1 : 0);
+            const endHour = Number(room.close.slice(0, 2));
+            if (firstHour >= endHour) showHint('No full one-hour slots available for this room.');
+            for (let hour = firstHour; hour < endHour; hour++) {
                 const tr = document.createElement('tr');
                 const timeLabel = `${pad2(hour)}:00–${pad2(hour + 1)}:00`;
 
@@ -527,7 +540,7 @@
         });
 
         nextBtn.addEventListener('click', () => {
-            const today = startOfDay(new Date());
+            const today = startOfDay(campusNow());
             const maxDate = addDays(today, MAX_DAYS_AHEAD);
             const candidate = dayOffset + DAYS_PER_PAGE;
             if (addDays(today, candidate) <= maxDate) {

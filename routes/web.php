@@ -6,11 +6,19 @@ use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MaintenanceController;
+use App\Models\Lab;
+use App\Models\LabBooking;
+use Carbon\CarbonInterface;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
 
 // Wajib login sebelum bisa melihat dashboard
 Route::get('/', function () {
-    return view('dashboard');
+    return view('dashboard', [
+        'labs' => Lab::where('is_active', true)->orderBy('name')
+            ->get(['id', 'name', 'opening_time', 'closing_time']),
+    ]);
 })->middleware('auth')->name('home');
 
 Route::middleware('guest')->group(function (): void {
@@ -59,41 +67,41 @@ Route::middleware('can:manage-approvals')
         Route::post('bookings/{booking}/reject', 'rejectBooking')->name('bookings.reject');
     });
 
-    Route::middleware('auth')->get('/bookings', function (\Illuminate\Http\Request $request) {
-        $bookings = \App\Models\LabBooking::with('lab:id,name,building')
-            ->where('user_id', $request->user()->id)
-            ->orderByDesc('created_at')
-            ->get();
+Route::middleware('auth')->get('/bookings', function (Request $request) {
+    $bookings = LabBooking::with('lab:id,name,building')
+        ->where('user_id', $request->user()->id)
+        ->orderByDesc('created_at')
+        ->get();
 
-        return response()->json([
-            'bookings' => $bookings,
-        ]);
-    })->name('bookings.index');
+    return response()->json([
+        'bookings' => $bookings,
+    ]);
+})->name('bookings.index');
 
-    Route::middleware('auth')->get('/bookings/slots', function (\Illuminate\Http\Request $request) {
-        $query = \App\Models\LabBooking::query()
-            ->whereIn('status', ['approved', 'pending']);
+Route::middleware('auth')->get('/bookings/slots', function (Request $request) {
+    $query = LabBooking::query()
+        ->whereIn('status', ['approved', 'pending']);
 
-        if ($request->filled('lab_id')) {
-            $query->where('lab_id', $request->query('lab_id'));
-        }
+    if ($request->filled('lab_id')) {
+        $query->where('lab_id', $request->query('lab_id'));
+    }
 
-        $slots = $query->get(['lab_id', 'start_at', 'end_at', 'status'])
-            ->map(function ($b) {
-                return [
-                    'lab_id' => $b->lab_id,
-                    'start_at' => $b->start_at instanceof \Carbon\CarbonInterface
-                        ? $b->start_at->toISOString()
-                        : \Illuminate\Support\Carbon::parse($b->start_at, 'UTC')->toISOString(),
-                    'end_at' => $b->end_at instanceof \Carbon\CarbonInterface
-                        ? $b->end_at->toISOString()
-                        : \Illuminate\Support\Carbon::parse($b->end_at, 'UTC')->toISOString(),
-                    'status' => $b->status,
-                ];
-            })
-            ->values();
+    $slots = $query->get(['lab_id', 'start_at', 'end_at', 'status'])
+        ->map(function ($b) {
+            return [
+                'lab_id' => $b->lab_id,
+                'start_at' => $b->start_at instanceof CarbonInterface
+                    ? $b->start_at->toISOString()
+                    : Carbon::parse($b->start_at, 'UTC')->toISOString(),
+                'end_at' => $b->end_at instanceof CarbonInterface
+                    ? $b->end_at->toISOString()
+                    : Carbon::parse($b->end_at, 'UTC')->toISOString(),
+                'status' => $b->status,
+            ];
+        })
+        ->values();
 
-        return response()->json([
-            'booked_slots' => $slots,
-        ]);
-    })->name('bookings.slots');
+    return response()->json([
+        'booked_slots' => $slots,
+    ]);
+})->name('bookings.slots');

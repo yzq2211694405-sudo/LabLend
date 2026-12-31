@@ -1,47 +1,47 @@
 <?php
+
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Equipment;
 use App\Models\EquipmentLoan;
 use App\Models\Lab;
 use App\Models\LabBooking;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Http\JsonResponse;
 
 class ApprovalController extends Controller
 {
     public function index(): JsonResponse
-{
-    $pendingBookings = LabBooking::with([
+    {
+        $pendingBookings = LabBooking::with([
             'user:id,name,email,matric_staff_no',
             'lab:id,name,building',
         ])
-        ->where('status', 'pending')
-        ->orderBy('start_at')
-        ->get();
+            ->where('status', 'pending')
+            ->orderBy('start_at')
+            ->get();
 
-    $pendingLoans = EquipmentLoan::with([
+        $pendingLoans = EquipmentLoan::with([
             'user:id,name,email,matric_staff_no',
             'items.equipment:id,category_id,name,asset_tag,status',
         ])
-        ->where('status', 'pending')
-        ->orderBy('start_at')
-        ->get();
+            ->where('status', 'pending')
+            ->orderBy('start_at')
+            ->get();
 
-    return response()->json([
-        'pending_bookings' => $pendingBookings,
-        'pending_loans' => $pendingLoans,
-    ]);
-}
+        return response()->json([
+            'pending_bookings' => $pendingBookings,
+            'pending_loans' => $pendingLoans,
+        ]);
+    }
 
     // Approve Lab Booking
     public function approveBooking(Request $request, LabBooking $booking)
     {
         return DB::transaction(function () use ($request, $booking) {
 
-            Lab::whereKey($booking->lab_id)
+            $lab = Lab::whereKey($booking->lab_id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
@@ -51,7 +51,13 @@ class ApprovalController extends Controller
 
             if ($booking->status !== 'pending') {
                 return response()->json([
-                    'message' => 'Booking is not pending'
+                    'message' => 'Booking is not pending',
+                ], 409);
+            }
+
+            if (! $lab->acceptsBooking($booking->start_at, $booking->end_at)) {
+                return response()->json([
+                    'message' => 'The lab is disabled or the requested time is outside its opening hours.',
                 ], 409);
             }
 
@@ -63,7 +69,7 @@ class ApprovalController extends Controller
 
             if ($conflict) {
                 return response()->json([
-                    'message' => 'Lab is already booked for this period'
+                    'message' => 'Lab is already booked for this period',
                 ], 409);
             }
 
@@ -74,7 +80,7 @@ class ApprovalController extends Controller
 
             return response()->json([
                 'message' => 'Lab booking approved successfully',
-                'booking' => $booking
+                'booking' => $booking,
             ]);
         });
     }
@@ -90,7 +96,7 @@ class ApprovalController extends Controller
 
             if ($booking->status !== 'pending') {
                 return response()->json([
-                    'message' => 'Booking is not pending'
+                    'message' => 'Booking is not pending',
                 ], 409);
             }
 
@@ -101,7 +107,7 @@ class ApprovalController extends Controller
 
             return response()->json([
                 'message' => 'Lab booking rejected successfully',
-                'booking' => $booking
+                'booking' => $booking,
             ]);
         });
     }
@@ -109,13 +115,10 @@ class ApprovalController extends Controller
     // Approve Equipment Loan
     public function approveLoan(Request $request, EquipmentLoan $loan)
     {
-        return DB::transaction(function () use ($request, $loan) {
+        // A snapshot taken before waiting on the equipment locks could miss a competing approval.
+        $equipmentIds = $loan->items()->orderBy('equipment_id')->pluck('equipment_id')->all();
 
-            $equipmentIds = $loan->items()
-                ->pluck('equipment_id')
-                ->sort()
-                ->values()
-                ->all();
+        return DB::transaction(function () use ($request, $loan, $equipmentIds) {
 
             $equipment = Equipment::whereIn('id', $equipmentIds)
                 ->orderBy('id')
@@ -128,19 +131,19 @@ class ApprovalController extends Controller
 
             if ($loan->status !== 'pending') {
                 return response()->json([
-                    'message' => 'Loan is not pending'
+                    'message' => 'Loan is not pending',
                 ], 409);
             }
 
             if (
                 count($equipmentIds) === 0 ||
+                $loan->items()->orderBy('equipment_id')->pluck('equipment_id')->all() !== $equipmentIds ||
                 $equipment->count() !== count($equipmentIds) ||
-                $equipment->contains(
-                    fn ($item) => $item->status !== 'active'
-                )
+                $equipment->contains(fn ($item) => $item->status !== 'active') ||
+                Equipment::whereKey($equipmentIds)->withoutOverdueCheckout()->count() !== count($equipmentIds)
             ) {
                 return response()->json([
-                    'message' => 'Some equipment is not available'
+                    'message' => 'Some equipment is not available',
                 ], 409);
             }
 
@@ -154,7 +157,7 @@ class ApprovalController extends Controller
 
             if ($conflict) {
                 return response()->json([
-                    'message' => 'Equipment is already booked for this period'
+                    'message' => 'Equipment is already booked for this period',
                 ], 409);
             }
 
@@ -165,7 +168,7 @@ class ApprovalController extends Controller
 
             return response()->json([
                 'message' => 'Equipment loan approved successfully',
-                'loan' => $loan->load('items')
+                'loan' => $loan->load('items'),
             ]);
         });
     }
@@ -181,7 +184,7 @@ class ApprovalController extends Controller
 
             if ($loan->status !== 'pending') {
                 return response()->json([
-                    'message' => 'Loan is not pending'
+                    'message' => 'Loan is not pending',
                 ], 409);
             }
 
@@ -192,7 +195,7 @@ class ApprovalController extends Controller
 
             return response()->json([
                 'message' => 'Equipment loan rejected successfully',
-                'loan' => $loan
+                'loan' => $loan,
             ]);
         });
     }

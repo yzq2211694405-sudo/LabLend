@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +17,16 @@ class Lab extends Model
     protected function casts(): array
     {
         return ['is_active' => 'boolean', 'capacity' => 'integer'];
+    }
+
+    public function acceptsBooking(DateTimeInterface $start, DateTimeInterface $end): bool
+    {
+        $from = CarbonImmutable::instance($start)->setTimezone('Asia/Kuala_Lumpur');
+        $until = CarbonImmutable::instance($end)->setTimezone('Asia/Kuala_Lumpur');
+
+        return $this->is_active && $from->isSameDay($until) && $from->lt($until)
+            && $from->gte($from->setTimeFromTimeString($this->opening_time))
+            && $until->lte($from->setTimeFromTimeString($this->closing_time));
     }
 
     public function bookings(): HasMany
