@@ -117,6 +117,12 @@ class MaintenanceController extends Controller
                 'Device is not active and cannot be checked out.'
             );
 
+            abort_if(
+                $device->loanItems()->whereNotNull('checked_out_at')->whereNull('returned_at')->exists(),
+                409,
+                'This device is still checked out on another loan.'
+            );
+
             $line->checked_out_at = now();
             $line->save();
 
