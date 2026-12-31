@@ -21,17 +21,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::define('manage-resources', fn (User $user): bool => $user->is_active && $user->role === 'lab_admin');
+
         Gate::define(
             'manage-maintenance',
-            fn (User $user): bool =>
-                $user->is_active &&
+            fn (User $user): bool => $user->is_active &&
                 $user->role === 'lab_admin'
         );
 
         Gate::define(
             'manage-approvals',
-            fn (User $user): bool =>
-                $user->is_active &&
+            fn (User $user): bool => $user->is_active &&
                 $user->role === 'lab_admin'
         );
     }

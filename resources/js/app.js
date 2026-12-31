@@ -1,3 +1,7 @@
+import { setupResources } from './resources.js';
+
+const refreshResources = setupResources(document.getElementById('resource-manager'), { apiFetch, statusBadge, showToast });
+
 const state = {
     availableEquipment: [],
     equipmentDirectory: new Map(),
@@ -252,6 +256,7 @@ function switchTab(tabName) {
         panel.classList.toggle("hidden", panel.dataset.tabPanel !== tabName);
     });
 
+    if (tabName === "resources") refreshResources?.();
     if (tabName === "bookings") loadBookings();
     if (tabName === "loans") {
         loadLoans();
@@ -1733,6 +1738,12 @@ function renderMaintenancePage() {
                         loan.user?.email ||
                         `User #${loan.user_id || "?"}`;
                     const checkedOut = Boolean(item.checked_out_at);
+                    const pickupStart = parseApiDate(loan.start_at);
+                    const pickupEnd = parseApiDate(loan.end_at);
+                    const pickupMessage = eq.status !== "active" ? "Device unavailable"
+                        : !pickupStart || !pickupEnd ? "Pickup times unavailable"
+                        : Date.now() < pickupStart ? "Not yet open · refresh at pickup time"
+                        : Date.now() >= pickupEnd ? "Pickup expired" : "";
                     const statePill = checkedOut
                         ? `<span class="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">Checked Out</span>`
                         : `<span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">Approved &middot; Not Picked Up</span>`;
@@ -1758,6 +1769,8 @@ function renderMaintenancePage() {
                                 </button>
                             </div>
                         </div>`
+                        : pickupMessage
+                        ? `<span class="text-xs font-medium text-slate-500">${pickupMessage}</span>`
                         : `<button type="button" data-item-checkout="${escapeHtml(
                               item.id
                           )}" data-eq-name="${escapeHtml(eq.name || "")}"

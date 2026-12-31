@@ -15,9 +15,9 @@ class MaintenanceController extends Controller
     public function index(): JsonResponse
     {
         $pendingLoans = EquipmentLoan::with([
-                'user:id,name,email,matric_staff_no',
-                'items.equipment:id,category_id,name,asset_tag,status',
-            ])
+            'user:id,name,email,matric_staff_no',
+            'items.equipment:id,category_id,name,asset_tag,status',
+        ])
             ->where('status', 'pending')
             ->orderBy('start_at')
             ->get();
@@ -25,9 +25,9 @@ class MaintenanceController extends Controller
         $approvedLoanIds = EquipmentLoan::where('status', 'approved')->pluck('id');
 
         $activeLoanItems = EquipmentLoanItem::with([
-                'equipment:id,category_id,name,asset_tag,status',
-                'equipment.category:id,name',
-            ])
+            'equipment:id,category_id,name,asset_tag,status',
+            'equipment.category:id,name',
+        ])
             ->whereIn('loan_id', $approvedLoanIds)
             ->whereNull('returned_at')
             ->orderByRaw('CASE WHEN checked_out_at IS NULL THEN 1 ELSE 0 END')
@@ -35,9 +35,9 @@ class MaintenanceController extends Controller
             ->get();
 
         $recentlyReturnedItems = EquipmentLoanItem::with([
-                'equipment:id,category_id,name,asset_tag,status',
-                'equipment.category:id,name',
-            ])
+            'equipment:id,category_id,name,asset_tag,status',
+            'equipment.category:id,name',
+        ])
             ->whereNotNull('returned_at')
             ->orderByDesc('returned_at')
             ->limit(20)
@@ -63,12 +63,12 @@ class MaintenanceController extends Controller
         };
 
         $maintenanceEquipment = Equipment::with([
-                'category:id,name',
-                'maintenanceRecords' => fn ($q) => $q
-                    ->with(['reporter:id,name', 'resolver:id,name'])
-                    ->orderByDesc('reported_at')
-                    ->orderByDesc('id'),
-            ])
+            'category:id,name',
+            'maintenanceRecords' => fn ($q) => $q
+                ->with(['reporter:id,name', 'resolver:id,name'])
+                ->orderByDesc('reported_at')
+                ->orderByDesc('id'),
+        ])
             ->where('status', 'maintenance')
             ->orderBy('name')
             ->orderBy('asset_tag')
@@ -123,7 +123,11 @@ class MaintenanceController extends Controller
                 'This device is still checked out on another loan.'
             );
 
-            $line->checked_out_at = now();
+            $pickup = now();
+            abort_if($pickup->lt($loan->start_at), 409, 'Pickup has not started yet.');
+            abort_if($pickup->gte($loan->end_at), 409, 'The pickup window has expired.');
+
+            $line->checked_out_at = $pickup;
             $line->save();
 
             return response()->json($line);

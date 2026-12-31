@@ -297,6 +297,9 @@
         @include('sections.admin-approvals')
     @endcan
 
+    @can('manage-resources')
+        @include('sections.resources')
+    @endcan
     @can('manage-maintenance')
         @include('sections.admin-maintenance')
     @endcan

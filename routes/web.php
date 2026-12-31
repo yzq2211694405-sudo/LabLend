@@ -6,6 +6,7 @@ use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\MaintenanceController;
+use App\Http\Controllers\ResourceController;
 use App\Models\Lab;
 use App\Models\LabBooking;
 use Carbon\CarbonInterface;
@@ -20,6 +21,18 @@ Route::get('/', function () {
             ->get(['id', 'name', 'opening_time', 'closing_time']),
     ]);
 })->middleware('auth')->name('home');
+
+Route::middleware(['auth', 'can:manage-resources'])->prefix('admin/resources')->name('resources.')
+    ->controller(ResourceController::class)->group(function (): void {
+        Route::get('/', 'index')->name('index');
+        Route::post('labs', 'saveLab')->name('labs.store');
+        Route::put('labs/{lab}', 'saveLab')->name('labs.update');
+        Route::post('categories', 'saveCategory')->name('categories.store');
+        Route::put('categories/{category}', 'saveCategory')->name('categories.update');
+        Route::delete('categories/{category}', 'deleteCategory')->name('categories.destroy');
+        Route::post('equipment', 'saveEquipment')->name('equipment.store');
+        Route::put('equipment/{equipment}', 'saveEquipment')->name('equipment.update');
+    });
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

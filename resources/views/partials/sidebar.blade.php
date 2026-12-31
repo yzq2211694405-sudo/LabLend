@@ -135,6 +135,16 @@
                         </button>
                     @endcan
 
+                    @can('manage-resources')
+                        <button type="button" data-tab-btn="resources" data-tab-label="Resource Management"
+                            data-active-class="{{ $activeTabClass }}" data-inactive-class="{{ $inactiveTabClass }}"
+                            class="tab-btn flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium cursor-pointer {{ $inactiveTabClass }}">
+                            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>
+                            </svg>
+                            Resource Management
+                        </button>
+                    @endcan
                     @can('manage-maintenance')
                         <button type="button" data-tab-btn="maintenance" data-tab-label="Equipment & Maintenance"
                             data-active-class="{{ $activeTabClass }}" data-inactive-class="{{ $inactiveTabClass }}"
