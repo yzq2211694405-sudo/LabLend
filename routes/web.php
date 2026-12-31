@@ -1,38 +1,99 @@
 <?php
 
-use App\Http\Controllers\MaintenanceController;
+use App\Http\Controllers\ApprovalController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\LoanController;
-use App\Http\Controllers\ApprovalController;
+use App\Http\Controllers\MaintenanceController;
 use Illuminate\Support\Facades\Route;
 
+// Wajib login sebelum bisa melihat dashboard
 Route::get('/', function () {
-    return view('welcome');
+    return view('dashboard');
+})->middleware('auth')->name('home');
+
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
 });
 
-Route::get('/availability', [AvailabilityController::class, 'equipment']);
-Route::post('/bookings', [BookingController::class, 'store']);
-Route::get('/loans', [LoanController::class, 'index']);
-Route::post('/loans', [LoanController::class, 'store']);
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
 
-Route::middleware('can:manage-maintenance')->prefix('admin')->controller(MaintenanceController::class)->group(function (): void {
-    Route::post('items/{item}/return', 'recordReturn')->name('items.return');
-    Route::post('equipment/{equipment}/repairs', 'store')->name('repairs.store');
-    Route::post('equipment/{equipment}/clear-hold', 'clearHold')->name('equipment.clear-hold');
-    Route::post('repairs/{repair}/start', 'start')->name('repairs.start');
-    Route::post('repairs/{repair}/inspect', 'inspect')->name('repairs.inspect');
-});
+Route::get('/availability', [AvailabilityController::class, 'equipment'])->name('availability.equipment');
+Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
+Route::get('/loans', [LoanController::class, 'index'])->name('loans.index');
+Route::post('/loans', [LoanController::class, 'store'])->name('loans.store');
+
+Route::middleware('can:manage-maintenance')
+    ->prefix('admin')
+    ->controller(MaintenanceController::class)
+    ->group(function (): void {
+        Route::get('maintenance', 'index')->name('maintenance.index');
+        Route::post('items/{item}/checkout', 'checkout')->name('items.checkout');
+        Route::post('items/{item}/return', 'recordReturn')->name('items.return');
+        Route::post('equipment/{equipment}/repairs', 'store')->name('repairs.store');
+        Route::post('equipment/{equipment}/clear-hold', 'clearHold')->name('equipment.clear-hold');
+        Route::post('repairs/{repair}/start', 'start')->name('repairs.start');
+        Route::post('repairs/{repair}/inspect', 'inspect')->name('repairs.inspect');
+    });
+
+Route::middleware('can:manage-maintenance')
+    ->prefix('admin')
+    ->controller(ApprovalController::class)
+    ->group(function (): void {
+        Route::post('loans/{loan}/approve', 'approveLoan')->name('loans.approve');
+        Route::post('loans/{loan}/reject', 'rejectLoan')->name('loans.reject');
+    });
 
 Route::middleware('can:manage-approvals')
     ->prefix('admin')
     ->controller(ApprovalController::class)
     ->group(function (): void {
-
-        Route::post('bookings/{booking}/approve', 'approveBooking');
-        Route::post('bookings/{booking}/reject', 'rejectBooking');
-
-        Route::post('loans/{loan}/approve', 'approveLoan');
-        Route::post('loans/{loan}/reject', 'rejectLoan');
-
+        Route::get('approvals', 'index')->name('approvals.index');
+        Route::post('bookings/{booking}/approve', 'approveBooking')->name('bookings.approve');
+        Route::post('bookings/{booking}/reject', 'rejectBooking')->name('bookings.reject');
     });
+
+    Route::middleware('auth')->get('/bookings', function (\Illuminate\Http\Request $request) {
+        $bookings = \App\Models\LabBooking::with('lab:id,name,building')
+            ->where('user_id', $request->user()->id)
+            ->orderByDesc('created_at')
+            ->get();
+
+        return response()->json([
+            'bookings' => $bookings,
+        ]);
+    })->name('bookings.index');
+
+    Route::middleware('auth')->get('/bookings/slots', function (\Illuminate\Http\Request $request) {
+        $query = \App\Models\LabBooking::query()
+            ->whereIn('status', ['approved', 'pending']);
+
+        if ($request->filled('lab_id')) {
+            $query->where('lab_id', $request->query('lab_id'));
+        }
+
+        $slots = $query->get(['lab_id', 'start_at', 'end_at', 'status'])
+            ->map(function ($b) {
+                return [
+                    'lab_id' => $b->lab_id,
+                    'start_at' => $b->start_at instanceof \Carbon\CarbonInterface
+                        ? $b->start_at->toISOString()
+                        : \Illuminate\Support\Carbon::parse($b->start_at, 'UTC')->toISOString(),
+                    'end_at' => $b->end_at instanceof \Carbon\CarbonInterface
+                        ? $b->end_at->toISOString()
+                        : \Illuminate\Support\Carbon::parse($b->end_at, 'UTC')->toISOString(),
+                    'status' => $b->status,
+                ];
+            })
+            ->values();
+
+        return response()->json([
+            'booked_slots' => $slots,
+        ]);
+    })->name('bookings.slots');

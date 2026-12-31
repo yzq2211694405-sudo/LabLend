@@ -1,16 +1,41 @@
 <?php
-
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Controller;
 use App\Models\Equipment;
 use App\Models\EquipmentLoan;
 use App\Models\Lab;
 use App\Models\LabBooking;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\JsonResponse;
 
 class ApprovalController extends Controller
 {
+    public function index(): JsonResponse
+{
+    $pendingBookings = LabBooking::with([
+            'user:id,name,email,matric_staff_no',
+            'lab:id,name,building',
+        ])
+        ->where('status', 'pending')
+        ->orderBy('start_at')
+        ->get();
+
+    $pendingLoans = EquipmentLoan::with([
+            'user:id,name,email,matric_staff_no',
+            'items.equipment:id,category_id,name,asset_tag,status',
+        ])
+        ->where('status', 'pending')
+        ->orderBy('start_at')
+        ->get();
+
+    return response()->json([
+        'pending_bookings' => $pendingBookings,
+        'pending_loans' => $pendingLoans,
+    ]);
+}
+
     // Approve Lab Booking
     public function approveBooking(Request $request, LabBooking $booking)
     {
